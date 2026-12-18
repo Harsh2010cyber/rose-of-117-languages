@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="An interactive 3D rose made of 22,186 'I love you' phrases in 117 languages using Three.js and custom GLSL shaders." />
+  <meta name="theme-color" content="#07060a" />
+  <title>Rose of 117 Languages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500&family=Noto+Sans+Armenian:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;500&family=Noto+Sans+Georgian:wght@400;500&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Sans+Gurmukhi:wght@400;500&family=Noto+Sans+Hebrew:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&family=Noto+Sans+Khmer:wght@400;500&family=Noto+Sans+Lao:wght@400;500&family=Noto+Sans+Malayalam:wght@400;500&family=Noto+Sans+Myanmar:wght@400;500&family=Noto+Sans+Oriya:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Sans+Sinhala:wght@400;500&family=Noto+Sans+TC:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Sans+Telugu:wght@400;500&family=Noto+Sans+Thai:wght@400;500&family=Noto+Sans:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-BmitnhV9.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CFgHExV3.css">
+</head>
+<body>
+  <div id="stage">
+    <section class="viewport" id="viewport">
+      <canvas id="gl"></canvas>
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+
+      <div class="chips" id="chips">
+        <span data-from="0">bud</span>
+        <span data-from="3.0">stem</span>
+        <span data-from="5.5">bloom</span>
+        <span data-from="20.0">read</span>
+        <span data-from="30.0">love</span>
+      </div>
+
+      <div class="controls" id="controls" role="toolbar" aria-label="Rose controls">
+        <button id="skip" title="Skip intro and explore">skip intro ⏭</button>
+        <button id="pause" title="Pause / Resume intro (P)" aria-pressed="false">⏸ pause</button>
+        <button id="overview" title="Return to full rose view (Esc)">overview</button>
+        <button id="orbit" title="Toggle auto-orbit (O)" aria-pressed="false">⟳ orbit</button>
+        <button id="browse" title="Browse all 117 languages (L)" aria-expanded="false">☰ 117</button>
+        <button id="dedicateBtn" title="Create a personalized share link">✎ dedicate</button>
+        <button id="shot" title="Save PNG screenshot (S)">📷 png</button>
+        <button id="layout" title="Switch between fullscreen and 9:16 reel layout">9:16</button>
+        <button id="replay" title="Replay intro animation (Space)">↺ replay</button>
+        <button id="helpBtn" title="Keyboard shortcuts (?)">?</button>
+        <button id="fs" title="Toggle fullscreen">⤢</button>
+      </div>
+
+      <div class="explore" id="explore">
+        <div class="search">
+          <span class="ico">⌕</span>
+          <input id="q" placeholder="search 117 languages… tamil, 사랑해, arabic, rtl" autocomplete="off" spellcheck="false" aria-label="Search languages" />
+          <button class="search-clear" id="qClear" title="Clear search" aria-label="Clear search" hidden>×</button>
+          <div class="results" id="results" role="listbox" aria-label="Search results"></div>
+        </div>
+        <div class="hint">drag to rotate · scroll to zoom · ←/→ cycle · L list · R random · ? shortcuts</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat big"><span id="sent">0</span><small>phrases woven</small></div>
+        <div class="stat"><span id="langs">0</span><small>languages</small></div>
+      </div>
+
+      <div class="spot" id="spot">
+        <div class="spot-k" id="spotMeta">now reading</div>
+        <div class="spot-lang" id="spotLang"></div>
+        <div class="spot-native" id="spotNative"></div>
+        <div class="spot-mean">= “i love you”</div>
+        <div class="spot-actions" id="spotActions">
+          <button id="spotPrev" title="Previous language (←)" aria-label="Previous language">‹</button>
+          <button id="spotNext" title="Next language (→)" aria-label="Next language">›</button>
+          <button id="spotRand" title="Random language (R)" aria-label="Random language">🎲</button>
+          <button id="spotSpeak" title="Pronounce phrase" aria-label="Pronounce phrase">🔊</button>
+          <button id="spotCopy" title="Copy phrase" aria-label="Copy phrase">📋</button>
+          <button id="spotShare" title="Copy link to this language" aria-label="Copy share link">🔗</button>
+        </div>
+      </div>
+
+      <div class="quote" id="quote">Love has no language,<br />yet every language knows how to express it.</div>
+
+      <div class="track" id="track" role="slider" aria-label="Timeline progress" aria-valuemin="0" aria-valuemax="35" aria-valuenow="0" tabindex="0">
+        <div class="fill" id="progress"></div>
+        <div class="thumb" id="thumb"></div>
+      </div>
+      <div class="timer" id="timer">00:00</div>
+
+      <aside class="drawer" id="drawer" aria-label="Language directory" hidden>
+        <div class="drawer-head">
+          <div>
+            <strong>117 Languages</strong>
+            <small id="drawerCount">117 shown</small>
+          </div>
+          <div class="drawer-head-actions">
+            <button id="exportJson" title="Download all languages as JSON">JSON</button>
+            <button id="exportCsv" title="Download all languages as CSV">CSV</button>
+            <button id="drawerClose" aria-label="Close language directory">×</button>
+          </div>
+        </div>
+        <input id="drawerSearch" class="drawer-search" placeholder="filter by name, phrase, or script…" autocomplete="off" spellcheck="false" />
+        <div class="drawer-chips" id="drawerChips"></div>
+        <div class="drawer-list" id="drawerList"></div>
+      </aside>
+
+      <div class="modal-backdrop" id="dedicateModal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dedicateTitle">
+          <div class="modal-head">
+            <strong id="dedicateTitle">Create a Dedication Link</strong>
+            <button class="modal-close" data-close="dedicateModal" aria-label="Close">×</button>
+          </div>
+          <form id="dedicateForm" class="modal-body">
+            <label>To (optional)
+              <input id="dedTo" placeholder="e.g. Maya" maxlength="48" />
+            </label>
+            <label>From (optional)
+              <input id="dedFrom" placeholder="e.g. Harsh" maxlength="48" />
+            </label>
+            <label>Custom note (optional)
+              <textarea id="dedMsg" rows="2" maxlength="140" placeholder="Love has no language, yet every language knows how to express it."></textarea>
+            </label>
+            <label>Start focused on language (optional)
+              <select id="dedLang"></select>
+            </label>
+            <div class="modal-actions">
+              <button type="button" id="dedReset">Reset</button>
+              <button type="submit" class="primary">Apply & Copy Link</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-backdrop" id="helpModal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+          <div class="modal-head">
+            <strong id="helpTitle">Keyboard Shortcuts</strong>
+            <button class="modal-close" data-close="helpModal" aria-label="Close">×</button>
+          </div>
+          <div class="modal-body shortcuts">
+            <div><kbd>/</kbd> or type<span>Search any of 117 languages</span></div>
+            <div><kbd>L</kbd><span>Toggle language directory</span></div>
+            <div><kbd>←</kbd> / <kbd>→</kbd><span>Previous / next language (explore)</span></div>
+            <div><kbd>R</kbd><span>Jump to a random language</span></div>
+            <div><kbd>O</kbd><span>Toggle auto-orbit (explore)</span></div>
+            <div><kbd>P</kbd><span>Pause / resume intro</span></div>
+            <div><kbd>S</kbd><span>Save PNG screenshot</span></div>
+            <div><kbd>Space</kbd><span>Replay intro animation</span></div>
+            <div><kbd>Esc</kbd><span>Close panel / overview</span></div>
+            <div><kbd>?</kbd><span>Toggle this shortcuts guide</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <div class="caption">22,186 ways to say <em>“i love you”</em><br /><span>one rose · 117 languages · pure code</span></div>
+
+    <section class="term">
+      <div class="term-head">
+        <span class="tab">~/rose</span>
+        <span class="cmd">npm run bloom</span>
+        <span class="by">● running</span>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
+</body>
+</html>
