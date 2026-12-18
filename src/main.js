@@ -340,14 +340,22 @@ async function init() {
     showToast("WebGL context lost — reload page to restore");
   });
 
+  let mode = "intro"; // intro | explore
+  let paused = false;
+  let pausedAt = 0;
+  let pausedRendered = false;
+  let start = performance.now();
+
   const fit = () => {
     if (FULL) {
       [W, H] = size();
-      camera.aspect = W / H;
-      camera.updateProjectionMatrix();
-      renderer.setSize(W, H, false);
-      composer.setSize(W, H);
-      bloomPass.setSize(W, H);
+      if (W > 0 && H > 0) {
+        camera.aspect = W / H;
+        camera.updateProjectionMatrix();
+        renderer.setSize(W, H, false);
+        composer.setSize(W, H);
+        bloomPass.setSize(W, H);
+      }
     } else {
       const s = Math.min(window.innerWidth / 720, window.innerHeight / 1280);
       document.getElementById("stage").style.transform = `scale(${s})`;
@@ -365,11 +373,6 @@ async function init() {
   controls.autoRotateSpeed = 0.9;
   controls.enabled = false;
 
-  let mode = "intro"; // intro | explore
-  let paused = false;
-  let pausedAt = 0;
-  let pausedRendered = false;
-  let start = performance.now();
   let quoteFade = 1;
   const settledSnap = evaluateTimeline(ROSE_END);
   let focus = null;        // spot currently focused in explore mode
@@ -941,4 +944,11 @@ async function init() {
   requestAnimationFrame(loop);
 }
 
-init();
+init().catch((err) => {
+  console.error("Rose init failed:", err);
+  const toast = document.getElementById("toast");
+  if (toast) {
+    toast.textContent = `Init error: ${err?.message || err}`;
+    toast.classList.add("show");
+  }
+});
